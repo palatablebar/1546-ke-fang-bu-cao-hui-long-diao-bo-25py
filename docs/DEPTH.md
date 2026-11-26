@@ -14,7 +14,7 @@ AI/ML · 传统ML · 中型
 | M4 | 缺口分位 | 训练及可重复推断 | `src/linenroute/swap_quantiles/service.py` | `tests/test_swap_quantiles.py` |
 | M5 | 缺口覆盖 | 回放误差及可信区间 | `src/linenroute/loss_coverage/service.py` | `tests/test_loss_coverage.py` |
 | M6 | 入住分组 | 差异定位和外推审查 | `src/linenroute/occupancy_shift/service.py` | `tests/test_occupancy_shift.py` |
-| M7 | 调拨安排 | 硬规则与额度分配 | `src/linenroute/laundry_transfer/service.py` | `tests/test_laundry_transfer.py` |
+| M7 | 调拨安排 | 硬规则与额度分配、迟车外拨护栏 | `src/linenroute/laundry_transfer/service.py`、`src/linenroute/laundry_transfer/late_truck.py` | `tests/test_laundry_transfer.py`、`tests/test_late_truck_guards.py` |
 | M8 | 出车清单 | 单据及额度证据 | `src/linenroute/linen_manifest/service.py` | `tests/test_linen_manifest.py` |
 
 ## 深度登记
@@ -30,3 +30,6 @@ AI/ML · 传统ML · 中型
 | TRAP-44 | 校准样本不足 | 分派前转人工判读并保留原因 | `src/linenroute/loss_coverage/service.py` | `tests/test_loss_coverage.py::test_empty_calibration_requires_review` |
 | TRAP-53 | 单条推断与混批 | 复用冻结参数，各条估计完全一致 | `src/linenroute/swap_quantiles/service.py` | `tests/test_swap_quantiles.py::test_input_batch_invariance` |
 | TRAP-54 | 特征版本与模型不配对 | 拒绝继续推断并要求重拟合 | `src/linenroute/swap_quantiles/service.py` | `tests/test_swap_quantiles.py::test_mismatched_model_input_version_fails` |
+| TRAP-61 | 拿当班/未来迟车实绩校准本店上界 | 上界只拟合校准窗，回放窗独立核验，当班实绩永不入样 | `src/linenroute/laundry_transfer/late_truck.py` | `tests/test_late_truck_guards.py::test_live_late_outcome_cannot_leak_into_calibrated_bound` |
+| TRAP-62 | 校准或独立回放缺迟车实绩、回放实绩高于上界 | 暂停该店迟车外拨并保留原因码；按时回车沿用原规则 | `src/linenroute/laundry_transfer/operating_ledger.py` | `tests/test_late_truck_guards.py::test_replay_above_calibration_bound_suspends_late_lending` |
+| TRAP-63 | 多家争用与输入换序 | 可借量按门店汇总共用，全部排序确定化，换序结果逐笼可复现 | `src/linenroute/laundry_transfer/operating_ledger.py` | `tests/test_late_truck_guards.py::test_ledger_is_reproducible_under_input_permutation` |

@@ -1,9 +1,19 @@
 from .operating_ledger import operating_ledger
+from .late_truck import build_guards
 from collections import Counter, defaultdict
 from math import exp, isfinite
 
 from .contracts import RuleNotice, Job, Plan, Policy, RISK_CUTOFF
 from .constraints import WorkOrder, apply_laundry_transfer
+
+
+def late_truck_guards(windows):
+    """用关窗前的校准、回放窗口构建各店迟车外拨护栏。"""
+    return build_guards(windows.calibration, windows.replay)
+
+
+def late_truck_evidence(guards):
+    return [guard.evidence() for guard in sorted(guards.values(), key=lambda item: item.store)]
 
 
 def measures(raw):
